@@ -1,4 +1,4 @@
-name: CI/CD - Integración y Despliegue en Render
+name: CI/CD - Integración Continua y Docker
 
 on:
   push:
@@ -41,22 +41,3 @@ jobs:
 
       - name: Validar construcción de imagen Docker
         run: docker build -t eva-vanessa-amado:ci .
-
-  deploy:
-    name: Despliegue en Render
-    needs: ci
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Disparar despliegue en Render (Deploy Hook)
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        run: |
-          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
-            echo "::error::Falta el secreto RENDER_DEPLOY_HOOK_URL en GitHub (Settings -> Secrets and variables -> Actions)."
-            exit 1
-          fi
-          curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
-          echo ""
-          echo "Despliegue en Render iniciado correctamente." 
